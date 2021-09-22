@@ -1,37 +1,26 @@
-Unity Code
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
-transform.position = Vector3.MoveTowards(transform.position, PlayerCamera.ScreenToWorldPoint(Input.mousePosition), speed * Time.deltaTime);
+public class playerdeath : MonoBehaviour
+{
 
-public class NewBehaviourScript1 : MonoBehaviour
- {
-     private Vector3 _target;
-     public Camera Camera;
-     public bool FollowMouse;
-     public bool ShipAccelerates;
-     public float ShipSpeed = 2.0f;
- 
-     public void OnEnable()
-     {
-         if (Camera == null)
+         void OnCollisionEnter(Collision collision)
          {
-             throw new InvalidOperationException("Camera not set");
+             foreach (ContactPoint contact in collision.contacts)
+             {
+                 Debug.DrawRay(contact.point, contact.normal, Color.white);
+                 Debug.Log("collision detected");
+             }
+             if(collision.relativeVelocity.magnitude > 2)
+             {
+
+                 Destroy(gameObject);
+             }
+
+             if(collision.gameObject.tag=="deathcube")
+             {
+               Destroy(gameObject); 
+             } 
          }
-     }
- 
-     public void Update()
-     {
-         if (FollowMouse || Input.GetMouseButton(0))
-         {
-             _target = Camera.ScreenToWorldPoint(Input.mousePosition);
-             _target.z = 0;
-         }
- 
-         var delta = ShipSpeed*Time.deltaTime;
-         if (ShipAccelerates)
-         {
-             delta *= Vector3.Distance(transform.position, _target);
-         }
- 
-         transform.position = Vector3.MoveTowards(transform.position, _target, delta);
-     }
- }
+}
